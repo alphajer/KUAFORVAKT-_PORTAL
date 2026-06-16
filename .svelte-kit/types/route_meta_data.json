@@ -1,0 +1,75 @@
+{
+	"/": [
+		"src/routes/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/admin": [
+		"src/routes/admin/+page.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/+layout.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/admin/customers": [
+		"src/routes/admin/customers/+page.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/admin/plans": [
+		"src/routes/admin/plans/+page.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/admin/tickets": [
+		"src/routes/admin/tickets/+page.server.ts",
+		"src/routes/admin/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/api/auth/admin-send-otp": [
+		"src/routes/api/auth/admin-send-otp/+server.ts"
+	],
+	"/api/auth/logout": [
+		"src/routes/api/auth/logout/+server.ts"
+	],
+	"/api/auth/me": [
+		"src/routes/api/auth/me/+server.ts"
+	],
+	"/api/auth/send-otp": [
+		"src/routes/api/auth/send-otp/+server.ts"
+	],
+	"/api/auth/verify-otp": [
+		"src/routes/api/auth/verify-otp/+server.ts"
+	],
+	"/demo": [
+		"src/routes/+layout.server.ts"
+	],
+	"/login": [
+		"src/routes/login/+page.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/plans/[id]": [
+		"src/routes/+layout.server.ts"
+	],
+	"/user": [
+		"src/routes/user/+page.server.ts",
+		"src/routes/user/+layout.server.ts",
+		"src/routes/+layout.server.ts",
+		"src/routes/user/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/user/payment": [
+		"src/routes/user/payment/+page.server.ts",
+		"src/routes/user/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/user/profile": [
+		"src/routes/user/profile/+page.server.ts",
+		"src/routes/user/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	],
+	"/user/tickets": [
+		"src/routes/user/tickets/+page.server.ts",
+		"src/routes/user/+layout.server.ts",
+		"src/routes/+layout.server.ts"
+	]
+}

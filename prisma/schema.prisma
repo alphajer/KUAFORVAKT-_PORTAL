@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model admins {
+  id         BigInt    @id @default(autoincrement())
+  name       String    @db.VarChar(100)
+  tel_no     String    @db.VarChar(15)
+  created_at String?   @db.VarChar(60)
+  updated_at String?   @db.VarChar(60)
+}
+
+model payments {
+  id                     Int                   @id @default(autoincrement())
+  user_id                BigInt
+  subscription_id        BigInt?
+  amount                 Decimal               @db.Decimal(10, 2)
+  currency               String?               @default("TRY") @db.VarChar(3)
+  payment_type           payments_payment_type
+  payment_status         String                @db.VarChar(20)
+  payment_method         String?               @db.VarChar(50)
+  card_last_four         String?               @db.VarChar(4)
+  received_by            String?               @db.VarChar(100)
+  billing_period         String?               @db.VarChar(10)
+  period_start           String?               @db.VarChar(60)
+  period_end             String?               @db.VarChar(60)
+  iyzico_conversation_id String?               @db.VarChar(255)
+  iyzico_transaction_id  String?               @db.VarChar(255)
+  notes                  String?               @db.Text
+  created_at             String?               @db.VarChar(60)
+  users                  users                 @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "payments_ibfk_1")
+  subscriptions          subscriptions?        @relation(fields: [subscription_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "payments_ibfk_2")
+
+  @@index([created_at], map: "idx_created")
+  @@index([payment_status], map: "idx_payment_status")
+  @@index([payment_type], map: "idx_payment_type")
+  @@index([subscription_id], map: "idx_subscription_id")
+  @@index([user_id], map: "idx_user_id")
+}
+
+model feature_definitions {
+  id           Int               @id @default(autoincrement())
+  feature_key  String            @unique(map: "feature_key") @db.VarChar(100)
+  feature_label String?          @db.VarChar(255)
+  feature_desc String?           @db.Text
+  sort_order   Int?              @default(0)
+  created_at   String?           @db.VarChar(60)
+  plan_feature_map plan_feature_map[]
+
+  @@index([feature_key], map: "idx_feature_key")
+}
+
+model plan_feature_map {
+  id          Int      @id @default(autoincrement())
+  plan_id     Int
+  feature_id  Int
+  is_enabled  Boolean? @default(true)
+  plans       plans    @relation(fields: [plan_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "plan_feature_map_ibfk_1")
+  feature_definitions feature_definitions @relation(fields: [feature_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "plan_feature_map_ibfk_2")
+
+  @@unique([plan_id, feature_id], map: "unique_plan_feature")
+  @@index([feature_id], map: "idx_feature_id")
+  @@index([plan_id], map: "idx_plan_id")
+}
+
+model plans {
+  id            Int             @id @default(autoincrement())
+  name          String          @db.VarChar(50)
+  slug          String          @unique(map: "slug") @db.VarChar(50)
+  description   String?         @db.Text
+  price_monthly Decimal         @db.Decimal(10, 2)
+  price_yearly  Decimal         @db.Decimal(10, 2)
+  is_active     Boolean?        @default(true)
+  created_at    String?         @db.VarChar(60)
+  updated_at    String?         @db.VarChar(60)
+  plan_feature_map plan_feature_map[]
+  subscriptions subscriptions[]
+}
+
+model subscriptions {
+  id             BigInt                       @id @default(autoincrement())
+  user_id        BigInt
+  plan_id        Int
+  status         subscriptions_status?        @default(pending)
+  billing_period subscriptions_billing_period
+  price_paid     Decimal                      @db.Decimal(10, 2)
+  currency       String?                      @default("TRY") @db.VarChar(3)
+  started_at     String                       @db.VarChar(60)
+  expires_at     String                       @db.VarChar(60)
+  cancelled_at   String?                      @db.VarChar(60)
+  created_at     String?                      @db.VarChar(60)
+  updated_at     String?                      @db.VarChar(60)
+  payments       payments[]
+  users          users                        @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "subscriptions_ibfk_1")
+  plans          plans                        @relation(fields: [plan_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "subscriptions_ibfk_2")
+
+  @@index([expires_at], map: "idx_expires_at")
+  @@index([status], map: "idx_status")
+  @@index([user_id], map: "idx_user_id")
+  @@index([plan_id], map: "plan_id")
+}
+
+model support_requests {
+  id           Int                            @id @default(autoincrement())
+  user_id      BigInt
+  title        String                         @db.VarChar(255)
+  body         String                         @db.Text
+  request_type support_requests_request_type? @default(other)
+  status       support_requests_status?       @default(open)
+  priority     support_requests_priority?     @default(medium)
+  created_at   String?                        @db.VarChar(60)
+  updated_at   String?                        @db.VarChar(60)
+  users        users                          @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "support_requests_ibfk_1")
+
+  @@index([status], map: "idx_status")
+  @@index([user_id], map: "idx_user_id")
+}
+
+model users {
+  id               BigInt             @id @default(autoincrement())
+  name             String             @db.VarChar(100)
+  tel_no           String?            @db.VarChar(20)
+  slug_code        String?            @db.VarChar(20)
+  url              String?            @db.VarChar(255)
+  is_active        Boolean?           @default(true)
+  created_at       String?            @db.VarChar(60)
+  updated_at       String?            @db.VarChar(60)
+  payments         payments[]
+  subscriptions    subscriptions[]
+  support_requests support_requests[]
+
+  @@index([is_active], map: "idx_is_active")
+  @@index([slug_code], map: "idx_slug_code")
+}
+
+model sms_otps {
+  id            BigInt    @id @default(autoincrement())
+  phone         String    @db.VarChar(20)
+  otp_code_hash String    @db.VarChar(64)
+  expires_at    String    @db.VarChar(60)
+  is_used       Boolean   @default(false)
+  attempt_count Int       @default(0)
+  created_at    String?   @db.VarChar(60)
+
+  @@index([phone], map: "idx_phone")
+  @@index([expires_at], map: "idx_expires_at")
+}
+
+model sessions {
+  id                 BigInt    @id @default(autoincrement())
+  user_id            BigInt
+  user_type          String    @db.VarChar(20)
+  session_token_hash String    @db.VarChar(64)
+  expires_at         String    @db.VarChar(60)
+  is_revoked         Boolean   @default(false)
+  created_at         String?   @db.VarChar(60)
+
+  @@index([user_id], map: "idx_user_id")
+  @@index([session_token_hash], map: "idx_session_token")
+  @@index([expires_at], map: "idx_expires_at")
+}
+
+enum subscriptions_status {
+  active
+  expired
+  cancelled
+  pending
+  trial
+  paused
+}
+
+enum support_requests_request_type {
+  subscription
+  payment
+  technical
+  other
+}
+
+enum subscriptions_billing_period {
+  monthly
+  yearly
+}
+
+enum support_requests_status {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum payments_payment_type {
+  online
+  cash
+}
+
+enum support_requests_priority {
+  low
+  medium
+  high
+}
